@@ -3,7 +3,9 @@ package com.sahilbondre.firefly.filetable;
 import java.util.Objects;
 
 public class FilePointer {
+
     private String fileName;
+
     private long offset;
 
     public FilePointer(String fileName, long offset) {
@@ -15,31 +17,28 @@ public class FilePointer {
     }
 
     public String getFileName() {
-        return fileName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFileName(String fileName) {
-        this.fileName = fileName;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public long getOffset() {
-        return offset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setOffset(long offset) {
-        this.offset = offset;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        FilePointer that = (FilePointer) o;
-        return offset == that.offset && fileName.equals(that.fileName);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(fileName, offset);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

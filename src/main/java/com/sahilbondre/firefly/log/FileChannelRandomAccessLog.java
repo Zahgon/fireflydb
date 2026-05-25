@@ -2,7 +2,6 @@ package com.sahilbondre.firefly.log;
 
 import com.sahilbondre.firefly.filetable.FilePointer;
 import com.sahilbondre.firefly.model.Segment;
-
 import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
@@ -13,8 +12,11 @@ import java.nio.file.Paths;
 public class FileChannelRandomAccessLog implements RandomAccessLog {
 
     private final String filePath;
+
     private final RandomAccessFile randomAccessFile;
+
     private final FileChannel fileChannel;
+
     private final FileLock fileLock;
 
     public FileChannelRandomAccessLog(String filePath) throws IOException {
@@ -26,76 +28,32 @@ public class FileChannelRandomAccessLog implements RandomAccessLog {
 
     @Override
     public long size() throws IOException {
-        return fileChannel.size();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String getFilePath() {
-        return filePath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public FilePointer append(byte[] message) throws IOException {
-        fileChannel.position(fileChannel.size());
-        ByteBuffer buffer = ByteBuffer.wrap(message);
-        fileChannel.write(buffer);
-        return new FilePointer(filePath, fileChannel.size() - message.length);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public byte[] read(long offset, long length) throws IOException, InvalidRangeException {
-        long fileSize = fileChannel.size();
-
-        if (offset < 0 || offset >= fileSize || length <= 0 || offset + length > fileSize) {
-            throw new InvalidRangeException("Invalid offset or length");
-        }
-
-        fileChannel.position(offset);
-        ByteBuffer buffer = ByteBuffer.allocate((int) length);
-        fileChannel.read(buffer);
-        return buffer.array();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Segment readSegment(long offset) throws IOException, InvalidRangeException {
-        long fileSize = fileChannel.size();
-
-        if (offset < 0 || offset >= fileSize) {
-            throw new InvalidRangeException("Invalid offset");
-        }
-
-        // Read Key Size
-        byte[] keySizeBytes = new byte[Segment.KEY_SIZE_LENGTH];
-        fileChannel.read(ByteBuffer.wrap(keySizeBytes), offset + Segment.KEY_SIZE_LENGTH);
-
-        // Read Value Size
-        byte[] valueSizeBytes = new byte[Segment.VALUE_SIZE_LENGTH];
-        fileChannel.read(ByteBuffer.wrap(valueSizeBytes),
-            offset + Segment.KEY_SIZE_LENGTH + Segment.VALUE_SIZE_LENGTH);
-
-        // Total Size
-        int totalSize = Segment.CRC_LENGTH + Segment.KEY_SIZE_LENGTH +
-            Segment.VALUE_SIZE_LENGTH + byteArrayToInt(keySizeBytes) + byteArrayToInt(valueSizeBytes);
-
-        // Read entire segment
-        byte[] segmentBytes = new byte[totalSize];
-        fileChannel.read(ByteBuffer.wrap(segmentBytes), offset);
-
-
-        Segment segment = Segment.fromByteArray(segmentBytes);
-
-        // Validate CRC
-        if (!segment.isSegmentValid()) {
-            throw new InvalidRangeException("Segment is invalid");
-        }
-
-        return segment;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Integer getLogId() {
-        String fileNameWithoutPath = Paths.get(filePath).getFileName().toString();
-        return Integer.parseInt(fileNameWithoutPath.substring(0, fileNameWithoutPath.length() - 4));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private int byteArrayToInt(byte[] bytes) {
@@ -103,8 +61,6 @@ public class FileChannelRandomAccessLog implements RandomAccessLog {
     }
 
     public void close() throws IOException {
-        fileLock.release();
-        fileChannel.close();
-        randomAccessFile.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

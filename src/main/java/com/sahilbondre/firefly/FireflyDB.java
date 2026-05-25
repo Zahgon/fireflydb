@@ -6,7 +6,6 @@ import com.sahilbondre.firefly.filetable.SerializedPersistableFileTable;
 import com.sahilbondre.firefly.log.FileChannelRandomAccessLog;
 import com.sahilbondre.firefly.log.RandomAccessLog;
 import com.sahilbondre.firefly.model.Segment;
-
 import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
@@ -16,17 +15,24 @@ import java.util.List;
 import java.util.Map;
 
 public class FireflyDB {
+
     private static final Map<String, FireflyDB> instances = new HashMap<>();
+
     private static final String NOT_STARTED_ERROR_MESSAGE = "FireflyDB is not started.";
+
     // 4 GB
     private static final long MAX_LOG_SIZE = 4 * 1024 * 1024 * 1024L;
 
     private final String folderPath;
 
     private final String fileTablePath;
+
     private final Map<Integer, RandomAccessLog> logMap = new HashMap<>();
+
     private RandomAccessLog activeLog;
+
     private boolean isStarted = false;
+
     private PersistableFileTable fileTable;
 
     private FireflyDB(String folderPath) {
@@ -35,8 +41,7 @@ public class FireflyDB {
     }
 
     public static synchronized FireflyDB getInstance(String folderPath) {
-        instances.computeIfAbsent(folderPath, FireflyDB::new);
-        return instances.get(folderPath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private static boolean isNumeric(String str) {
@@ -44,46 +49,23 @@ public class FireflyDB {
     }
 
     public String getFolderPath() {
-        return folderPath;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isStarted() {
-        return isStarted;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void start() throws IOException {
-        if (!isStarted) {
-            isStarted = true;
-            compaction();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void stop() throws IOException {
-        if (isStarted) {
-            // Save file-table to disk
-            fileTable.saveToDisk(fileTablePath);
-            // Close all RandomAccessLog
-            for (RandomAccessLog log : logMap.values()) {
-                log.close();
-            }
-        }
-        isStarted = false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void set(byte[] key, byte[] value) throws IOException {
-        if (!isStarted) {
-            throw new IllegalStateException(NOT_STARTED_ERROR_MESSAGE);
-        }
-
-        // Append to active log
-        Segment segment = Segment.fromKeyValuePair(key, value);
-        FilePointer filePointer = activeLog.append(segment.getBytes());
-        fileTable.put(key, filePointer);
-
-        // Check if compaction is needed
-        if (activeLog.size() > MAX_LOG_SIZE) {
-            moveToNewActiveLog();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void moveToNewActiveLog() throws IOException {
@@ -96,75 +78,18 @@ public class FireflyDB {
     }
 
     public byte[] get(byte[] key) throws IOException {
-        if (!isStarted) {
-            throw new IllegalStateException(NOT_STARTED_ERROR_MESSAGE);
-        }
-
-        // Get file-pointer from file-table
-        FilePointer filePointer = fileTable.get(key);
-        if (filePointer == null) {
-            throw new IllegalArgumentException("Key not found.");
-        }
-
-        // Read from log
-        String filename = Paths.get(filePointer.getFileName()).getFileName().toString();
-        Integer logId = Integer.parseInt(filename.substring(0, filename.length() - 4));
-        RandomAccessLog log = logMap.get(logId);
-        Segment segment = log.readSegment(filePointer.getOffset());
-        return segment.getValue();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public synchronized void compaction() throws IOException {
-        if (!isStarted) {
-            throw new IllegalStateException(NOT_STARTED_ERROR_MESSAGE);
-        }
-
-        closeAllLogMapsIfOpen();
-
-        // Iterate over all log files in descending order
-        List<RandomAccessLog> logs = getRandomAccessLogsFromDir(folderPath);
-
-        if (!logs.isEmpty()) {
-            // Set the last log as active log
-            activeLog = logs.get(0);
-        }
-
-        this.fileTable = SerializedPersistableFileTable.fromEmpty();
-
-        // Create a new log
-        moveToNewActiveLog();
-        // Iterate over all logs
-        for (RandomAccessLog log : logs) {
-            // Iterate over all segments in the log
-            long offset = 0;
-
-            while (offset < log.size()) {
-                Segment segment = log.readSegment(offset);
-                offset += segment.getBytes().length;
-                // Append only if the key is not seen before
-                if (fileTable.get(segment.getKey()) != null) {
-                    continue;
-                }
-                // Append to new log
-                FilePointer filePointer = activeLog.append(segment.getBytes());
-                fileTable.put(segment.getKey(), filePointer);
-            }
-
-            orphanizeLog(log);
-        }
-
-        // update logmap
-        logMap.clear();
-        logMap.put(activeLog.getLogId(), activeLog);
-        // save file-table
-        fileTable.saveToDisk(fileTablePath);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     private void closeAllLogMapsIfOpen() {
         for (RandomAccessLog log : logMap.values()) {
             try {
                 log.close();
-            } catch (IOException ignored)  {
+            } catch (IOException ignored) {
                 // Ignore
             }
         }
@@ -182,24 +107,12 @@ public class FireflyDB {
     private List<RandomAccessLog> getRandomAccessLogsFromDir(String dir) throws IOException {
         List<RandomAccessLog> logs = new ArrayList<>();
         Files.walkFileTree(Paths.get(dir), new SimpleFileVisitor<>() {
+
             @Override
             public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) throws IOException {
-
-                String fileName = file.getFileName().toString();
-                if (fileName.endsWith(".log")) {
-                    String fileNameWithoutExtension = fileName.substring(0, fileName.length() - 4);
-                    if (isNumeric(fileNameWithoutExtension)) {
-                        // Create a RandomAccessLog for each file
-                        RandomAccessLog log = new FileChannelRandomAccessLog(file.toString());
-                        // Add it to the logMap
-                        logs.add(log);
-                    }
-                }
-                return FileVisitResult.CONTINUE;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         });
-
-
         // Sort the logs in descending order
         logs.sort((o1, o2) -> {
             int o1Id = Integer.parseInt(o1.getFilePath().substring(o1.getFilePath().lastIndexOf("/") + 1, o1.getFilePath().length() - 4));
